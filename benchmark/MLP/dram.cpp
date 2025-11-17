@@ -11,8 +11,10 @@
 #include <vector>
 
 #include "apis_c.h"
-#include "sim_api.h"
+#include "../../interchiplet/includes/pipe_comm.h"
 using json = nlohmann::json;
+
+InterChiplet::PipeComm global_pipe_comm;
 
 bool readDataFromJSON(const std::string& filename, std::vector<std::vector<double>>& x_train,
                       std::vector<std::vector<double>>& x_test,
@@ -27,64 +29,6 @@ bool readDataFromJSON(const std::string& filename, std::vector<std::vector<doubl
     json data;
     file >> data;
 
-    // for (const auto& row : data["x_train"]) {
-    //     std::vector<double> row_vec;
-    //     for (const auto& val : row) {
-    //         row_vec.push_back(val);
-    //         std::cout << val << " ";
-    //     }
-    //     std::cout << std::endl;
-    //     x_train.push_back(row_vec);
-    // }
-
-    // for (const auto& row : data["x_test"]) {
-    //     std::vector<double> row_vec;
-    //     for (const auto& val : row) {
-    //         row_vec.push_back(val);
-    //         std::cout << val << " ";
-    //     }
-    //     std::cout << std::endl;
-    //     x_test.push_back(row_vec);
-    // }
-
-    // // Extract target data
-    // for (const auto& val : data["y_train"]) {
-    //     std::vector<double> temp;
-    //     if (val == 1) {
-    //         temp.push_back(1);
-    //         temp.push_back(0);
-    //         temp.push_back(0);
-    //     } else if (val == 2) {
-    //         temp.push_back(0);
-    //         temp.push_back(1);
-    //         temp.push_back(0);
-    //     } else {
-    //         temp.push_back(0);
-    //         temp.push_back(0);
-    //         temp.push_back(1);
-    //     }
-    //     y_train.push_back(temp);
-    //     std::cout << val << " ";
-    // }
-    // std::cout << std::endl;
-    // for (const auto& val : data["y_test"]) {
-    //     std::vector<double> temp;
-    //     if (val == 1) {
-    //         temp.push_back(1);
-    //         temp.push_back(0);
-    //         temp.push_back(0);
-    //     } else if (val == 2) {
-    //         temp.push_back(0);
-    //         temp.push_back(1);
-    //         temp.push_back(0);
-    //     } else {
-    //         temp.push_back(0);
-    //         temp.push_back(0);
-    //         temp.push_back(1);
-    //     }
-    //     y_test.push_back(temp);
-    //     std::cout << val << " ";
-    // }
     return true;
 }
 
@@ -94,7 +38,14 @@ int main(int argc, char** argv) {
     int dst_x = 0;
     int dst_y = 0;
     int64_t *input = new int64_t;
-    InterChiplet::receiveMessage(src_x, src_y, dst_x, dst_y, input, sizeof(int64_t));
+    long long unsigned int timeNow = 1;
+    // InterChiplet::receiveMessage(src_x, src_y, dst_x, dst_y, input, sizeof(int64_t));
+    std::string fileName = InterChiplet::receiveSync(dst_x, dst_y, src_x, src_y);
+    global_pipe_comm.read_data(fileName.c_str(), input, sizeof(int64_t));
+    long long int time_end = InterChiplet::readSync(timeNow, dst_x, dst_y, src_x, src_y, sizeof(int64_t), 0);
+
+    long long unsigned int true_time = 5000000;
+    timeNow = true_time + time_end; 
 
     std::vector<std::vector<double>> x_train, x_test;
     std::vector<std::vector<double>> y_train, y_test;
@@ -105,26 +56,9 @@ int main(int argc, char** argv) {
     int size = 2848;
     std::cout<<"size:"<<size<<std::endl;
     double *output = new double[size];
-    // for(int i = 0; i < x_train.size(); i++){
-    //     for(int j = 0; j < x_train[i].size(); j++){
-    //         output[i*x_train[i].size()+j] = x_train[i][j];
-    //     }
-    // }
-    // for(int i = 0; i < x_test.size(); i++){
-    //     for(int j = 0; j < x_test[i].size(); j++){
-    //         output[i*x_test[i].size()+j+x_train.size()*x_train[0].size()] = x_test[i][j];
-    //     }
-    // }
-    // for(int i = 0; i < y_train.size(); i++){
-    //     for(int j = 0; j < y_train[i].size(); j++){
-    //         output[i*y_train[i].size()+j+x_train.size()*x_train[0].size()+x_test.size()*x_test[0].size()] = y_train[i][j];
-    //     }
-    // }
-    // for(int i = 0; i < y_test.size(); i++){
-    //     for(int j = 0; j < y_test[i].size(); j++){
-    //         output[i*y_test[i].size()+j+x_train.size()*x_train[0].size()+x_test.size()*x_test[0].size()+y_train.size()*y_train[0].size()] = y_test[i][j];
-    //     }
-    // }
 
-    InterChiplet::sendMessage(dst_x, dst_y, src_x, src_y, output, size * sizeof(double));
+    // InterChiplet::sendMessage(dst_x, dst_y, src_x, src_y, output, size * sizeof(double));
+    fileName = InterChiplet::sendSync(src_x, src_y, dst_x, dst_y);
+    global_pipe_comm.write_data(fileName.c_str(), output, size * sizeof(double));
+    time_end = InterChiplet::writeSync(timeNow, src_x, src_y, dst_x, dst_y, size * sizeof(double), 0);
 }

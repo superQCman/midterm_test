@@ -21,7 +21,7 @@ int main(int argc, char** argv)
     global_pipe_comm.read_data(fileName.c_str(), size_A, size_input * sizeof(int64_t));
     long long int time_end = InterChiplet::readSync(timeNow, 0, 0, idX, idY, size_input * sizeof(int64_t), 0);
 
-    long long unsigned int true_time = 100000;
+    long long unsigned int true_time = 1000000;
     timeNow = true_time + time_end; 
 
     double* ans = new double[size];
