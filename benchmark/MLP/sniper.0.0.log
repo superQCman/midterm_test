@@ -1,0 +1,17 @@
+[SNIPER] Start
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Sniper using SIFT/trace-driven frontend
+[SNIPER] Running full application in DETAILED mode
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Enabling performance models
+[INTERCMD] CYCLE 0
+[SNIPER] Setting instrumentation mode to DETAILED
+Error opening JSON file.
+数据读取错误
+[RECORD-TRACE] Using the Pin frontend (sift/recorder)
+Traceback (most recent call last):
+  File "/home/qc/test_simulator/Chiplet_Heterogeneous_newVersion/snipersim/record-trace", line 281, in <module>
+    pid, rc, usage = os.wait4(subproc.pid, 0)
+KeyboardInterrupt
+[SNIPER] End
+[SNIPER] Elapsed time: 61.32 seconds

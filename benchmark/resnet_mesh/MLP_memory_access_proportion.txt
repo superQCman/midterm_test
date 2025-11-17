@@ -1,0 +1,1 @@
+memory access Cycle: 10147, Total Cycle: 72836602, Proportion: 0.0001393118256669909
