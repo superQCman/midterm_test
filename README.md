@@ -5,6 +5,7 @@
 
 ## 环境配置
 - 安装LEGOSim仿真器，参考[LEGOSim安装指南](https://github.com/FCAS-LAB/LEGOSIM_MICRO/blob/main/README.md)。
+- gcc 版本要最好是7.5.0
 - 安装libtorch 2.0.0+cpu
 - 下载测试案例benchmark代码，并放置在`LEGOSIM_MICRO/benchmark`目录下。
 
