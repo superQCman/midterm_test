@@ -48,5 +48,5 @@ first, last = extract_cycles('./proc_r2_p1_t4/sniper.5.5.log','CYCLE')
 total_cycle = last
 print(f'memory access Cycle: {dram_cycle}, Total Cycle: {total_cycle}, Proportion: {dram_cycle/total_cycle}')
 
-with open('./MLP_memory_access_proportion.txt','w') as f:
+with open('./resnet_memory_access_proportion.txt','w') as f:
     f.write(f'memory access Cycle: {dram_cycle}, Total Cycle: {total_cycle}, Proportion: {dram_cycle/total_cycle}\n')
